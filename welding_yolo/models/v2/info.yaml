@@ -1,0 +1,69 @@
+# v2 模型版本信息
+# 创建时间: 2026-06-23
+# 描述: 400张高质量数据集训练的模型（19类）
+
+version: v2
+created_date: "2026-06-23"
+
+model_file: best.pt
+
+# 训练数据
+dataset:
+  source: "C:/焊缝数据集/焊缝400张第二批数据"
+  description: "高质量场景覆盖的新数据集"
+  images_count: "400"
+
+# 模型配置
+model_config:
+  architecture: "yolo11n-seg"
+  input_size: 640
+  num_classes: 19
+
+# 训练参数
+training_config:
+  epochs: 300
+  batch_size: 16
+  optimizer: "auto"
+  initial_lr: 0.01
+  final_lr: 0.01
+  weight_decay: 0.0005
+  patience: 15
+
+# 数据增强
+augmentation:
+  mosaic: 1.0
+  mixup: 0.1
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 10.0
+  translate: 0.1
+  scale: 0.5
+  shear: 2.0
+  fliplr: 0.5
+  erasing: 0.4
+
+# 类别定义（19类）
+classes:
+  0: crack              # 裂纹
+  1: porosity           # 气孔
+  2: spatters           # 飞溅
+  3: weld_line          # 焊缝
+  4: overlap            # 焊瘤
+  5: undercut           # 咬边
+  6: incomplete_fusion  # 未熔合
+  7: slag_inclusion     # 夹渣
+  8: incomplete_penetration  # 未焊透
+  9: forming_defect     # 成形不良
+  10: burn_through      # 烧穿
+  11: sag               # 下榻
+  12: misalignment      # 错边
+  13: missing_weld      # 漏焊
+  14: dimensional_error # 尺寸不合格
+  15: arc_strike        # 电弧擦伤
+  16: base_metal_tear   # 母材表面撕裂
+  17: grinding_mark      # 磨凿痕
+  18: excessive_grinding # 打磨过量
+
+# 备注
+notes: "400张高质量数据集，场景覆盖全面，包含19类缺陷"

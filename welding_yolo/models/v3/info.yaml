@@ -1,0 +1,36 @@
+# v3 模型版本信息
+# 合并数据 + 增强数据训练版本
+model_name: yolo11n-seg
+model_file: best.pt
+
+description: "合并旧数据(4000张4类) + 新数据(400张19类) + 数据增强，共19类缺陷检测"
+
+data_yaml: "C:/焊缝数据集/yolo数据集_augmented/data.yaml"
+
+training_config:
+  epochs: 300
+  batch: 16
+  imgsz: 640
+  patience: 50
+  save_period: 10
+
+categories:
+  - {id: 0, name: crack, cn: 裂纹}
+  - {id: 1, name: porosity, cn: 气孔}
+  - {id: 2, name: spatters, cn: 飞溅}
+  - {id: 3, name: weld_line, cn: 焊缝}
+  - {id: 4, name: overlap, cn: 焊瘤}
+  - {id: 5, name: undercut, cn: 咬边}
+  - {id: 6, name: incomplete_fusion, cn: 未熔合}
+  - {id: 7, name: slag_inclusion, cn: 夹渣}
+  - {id: 8, name: incomplete_penetration, cn: 未焊透}
+  - {id: 9, name: forming_defect, cn: 成形不良}
+  - {id: 10, name: burn_through, cn: 烧穿}
+  - {id: 11, name: sag, cn: 下榻}
+  - {id: 12, name: misalignment, cn: 错边}
+  - {id: 13, name: missing_weld, cn: 漏焊}
+  - {id: 14, name: dimensional_error, cn: 尺寸不合格}
+  - {id: 15, name: arc_strike, cn: 电弧擦伤}
+  - {id: 16, name: base_metal_tear, cn: 母材撕裂}
+  - {id: 17, name: grinding_mark, cn: 磨凿痕}
+  - {id: 18, name: excessive_grinding, cn: 打磨过量}

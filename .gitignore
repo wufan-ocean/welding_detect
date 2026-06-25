@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# YOLO模型和训练输出（不要上传）
+welding_yolo/dist/
+welding_yolo/runs/
+welding_yolo/*.pt
+welding_yolo/weights/
+
+# 标注系统上传文件
+data_annotation/uploads/
+data_annotation/cache/
+data_annotation/*.db
+
+# Node.js (Vue前端)
+node_modules/
+data_annotation/frontend/node_modules/
+
+# 图片和视频
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.avi
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 临时文件
+*.tmp
+*.log
+temp/
+
+# 大文件
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 敏感信息
+.env
+*.key
+credentials.json

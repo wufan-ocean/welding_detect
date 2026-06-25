@@ -1,0 +1,60 @@
+# 焊缝缺陷检测 Agent Docker Compose 配置
+# 用于边缘设备部署
+
+version: '3.8'
+
+services:
+  # 焊缝检测Agent服务
+  weld-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: weld-agent
+    ports:
+      - "5000:5000"      # Flask API
+      - "8080:8080"      # FastAPI (可选)
+    volumes:
+      # 挂载模型文件
+      - ./models:/app/models:ro
+      # 挂载数据目录
+      - ./archives:/app/archives
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./outputs:/app/outputs
+      # 挂载上传目录
+      - ./uploads:/app/uploads
+    environment:
+      - DEVICE=cpu              # 或 gpu/jetson
+      - FLASK_ENV=production
+      - LLM_API_KEY=${LLM_API_KEY}
+      - DINGTALK_WEBHOOK=${DINGTALK_WEBHOOK}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # 可选：MySQL数据库
+  # db:
+  #   image: mysql:8.0
+  #   container_name: weld-db
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+  #     MYSQL_DATABASE: weld_detection
+  #   volumes:
+  #     - db_data:/var/lib/mysql
+  #   restart: unless-stopped
+
+  # 可选：Redis缓存
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: weld-redis
+  #   volumes:
+  #     - redis_data:/data
+  #   restart: unless-stopped
+
+# volumes:
+#   db_data:
+#   redis_data:

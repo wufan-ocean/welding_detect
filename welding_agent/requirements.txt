@@ -1,0 +1,51 @@
+# 焊缝缺陷检测 Agent 依赖包
+
+# 核心依赖
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Web框架
+flask>=2.3.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+
+# 图像处理
+opencv-python>=4.8.0
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# 数据处理
+pandas>=2.0.0
+pyyaml>=6.0
+
+# HTTP请求
+requests>=2.31.0
+httpx>=0.24.0
+
+# LLM支持
+openai>=1.0.0
+
+# 日志和监控
+python-json-logger>=2.0.0
+psutil>=5.9.0
+
+# 数据序列化
+python-json-logger>=2.0.0
+
+# WebSocket支持
+websockets>=11.0.0
+
+# CORS支持
+flask-cors>=4.0.0
+
+# 异步支持
+asyncio-throttle>=1.0.2
+
+# 可选：GPU加速
+# tensorrt>=8.5.0
+# onnxruntime-gpu>=1.15.0
+
+# 可选：硬件接口
+# pyserial>=3.5
+# RPi.GPIO>=0.7.0  # 树莓派GPIO

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>焊缝检测效果展示 - Frangi滤波器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1800px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 20px; color: #00d4ff; }
+        .upload-section {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px dashed #0f3460;
+        }
+        input[type="file"] { display: none; }
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+        .upload-btn:hover { transform: scale(1.05); }
+        .results { display: none; }
+        .results.active { display: block; }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1400px) { .images-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 800px) { .images-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 500px) { .images-grid { grid-template-columns: 1fr; } }
+
+        .image-card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .image-card h3 { margin-bottom: 8px; color: #00d4ff; font-size: 13px; }
+        .image-container {
+            background: #0f0f23;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16/10;
+        }
+        .image-container img, .image-container canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        canvas.overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        .stats {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 800px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+        .stat-item {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-item .label { font-size: 12px; color: #888; margin-bottom: 5px; }
+        .stat-item .value { font-size: 18px; font-weight: bold; color: #00d4ff; }
+        .stat-item .value.success { color: #00ff88; }
+        .stat-item .value.danger { color: #ff4444; }
+
+        .controls {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .controls h3 { margin: 15px 0 10px; color: #00d4ff; }
+        .controls h3:first-child { margin-top: 0; }
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .control-item {
+            flex: 1;
+            min-width: 160px;
+        }
+        .control-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 13px;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #0f3460;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #00d4ff;
+            cursor: pointer;
+        }
+        select {
+            width: 100%;
+            padding: 8px;
+            background: #0f3460;
+            color: #fff;
+            border: 1px solid #00d4ff40;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .btn-redetect {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-redetect:hover { background: #00b8d4; }
+        .loading { display: none; text-align: center; padding: 40px; }
+        .loading.active { display: block; }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid #0f3460;
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { text-align: center; margin-top: 30px; color: #666; font-size: 14px; }
+        .error {
+            background: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .debug-info {
+            background: #0f0f23;
+            border: 1px solid #00d4ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #00d4ff;
+            font-family: 'Consolas', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>焊缝检测 — S通道 + minAreaRect + 细长形状</h1>
+
+        <div class="upload-section">
+            <input type="file" id="imageInput" accept="image/*">
+            <label for="imageInput" class="upload-btn">选择图片</label>
+            <p style="margin-top: 15px; color: #888;">要素1: S通道金属色 | 要素2: minAreaRect两道边 | 要素3: 细长条</p>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在处理图片...</p>
+        </div>
+
+        <div id="errorBox" class="error"></div>
+
+        <div class="results" id="results">
+            <div class="images-grid">
+                <div class="image-card">
+                    <h3>1. 原图</h3>
+                    <div class="image-container">
+                        <img id="originalImage" alt="原图">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <h3>2. 超像素分割 (绿边=焊缝)</h3>
+                    <div class="image-container">
+                        <img id="vesselnessImage" alt="超像素边界">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <h3>3. 焊缝区域 (Mask)</h3>
+                    <div class="image-container">
+                        <img id="maskImage" alt="焊缝区域">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <h3>4. 金属分热力图 (V/S+1)</h3>
+                    <div class="image-container">
+                        <img id="skeletonImage" alt="金属分热力图">
+                    </div>
+                </div>
+                <div class="image-card">
+                    <h3>5. 中心线</h3>
+                    <div class="image-container">
+                        <img id="resultImage" alt="中心线">
+                        <canvas id="overlayCanvas" class="overlay"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="label">置信度</div>
+                    <div class="value" id="confidence">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">状态</div>
+                    <div class="value" id="status">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">面积</div>
+                    <div class="value" id="area">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">长宽比</div>
+                    <div class="value" id="aspectRatio">-</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">中心线点数</div>
+                    <div class="value" id="centerlinePoints">-</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <h3>Otsu & 形态学</h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label>模糊核: <span id="blurVal">3</span></label>
+                        <input type="range" id="blurSize" min="1" max="15" step="2" value="3">
+                    </div>
+                    <div class="control-item">
+                        <label>手动阈值: <span id="manualThreshVal">-1(自动)</span></label>
+                        <input type="range" id="manualThresh" min="-1" max="255" value="-1">
+                    </div>
+                    <div class="control-item">
+                        <label>形态学核: <span id="morphVal">5</span></label>
+                        <input type="range" id="morphSize" min="3" max="15" step="2" value="5">
+                    </div>
+                    <div class="control-item">
+                        <label>闭运算迭代: <span id="closeVal">2</span></label>
+                        <input type="range" id="closeIter" min="1" max="10" value="2">
+                    </div>
+                    <div class="control-item">
+                        <label>最小面积: <span id="areaVal">500</span></label>
+                        <input type="range" id="minArea" min="100" max="5000" step="100" value="500">
+                    </div>
+                    <div class="control-item">
+                        <label>最小长宽比: <span id="aspectVal">3.0</span></label>
+                        <input type="range" id="minAspect" min="1.5" max="20" step="0.5" value="3.0">
+                    </div>
+                </div>
+
+                <button id="redetectBtn" class="btn-redetect">重新检测</button>
+                <div class="debug-info" id="debugInfo">
+                    <div>服务器参数:</div>
+                    <div id="debugContent">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">焊缝检测 - Frangi Vesselness Filter</div>
+    </div>
+
+    <script>
+        let currentImage = null;
+        let detectionResult = null;
+        let canvas, ctx;
+        let lastImageData = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            canvas = document.getElementById('overlayCanvas');
+            ctx = canvas.getContext('2d');
+
+            document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+            document.getElementById('redetectBtn').addEventListener('click', () => {
+                if (lastImageData) detectImage(lastImageData);
+            });
+
+            // Slider value display
+            document.getElementById('blurSize').addEventListener('input', e => document.getElementById('blurVal').textContent = e.target.value);
+            document.getElementById('manualThresh').addEventListener('input', e => {
+                const v = parseInt(e.target.value);
+                document.getElementById('manualThreshVal').textContent = v === -1 ? '-1(自动Otsu)' : v;
+            });
+            document.getElementById('morphSize').addEventListener('input', e => document.getElementById('morphVal').textContent = e.target.value);
+            document.getElementById('closeIter').addEventListener('input', e => document.getElementById('closeVal').textContent = e.target.value);
+            document.getElementById('minArea').addEventListener('input', e => document.getElementById('areaVal').textContent = e.target.value);
+            document.getElementById('minAspect').addEventListener('input', e => document.getElementById('aspectVal').textContent = parseFloat(e.target.value).toFixed(1));
+
+            updateDebugInfo();
+        });
+
+        async function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('errorBox').style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                currentImage = new Image();
+                currentImage.onload = async () => {
+                    document.getElementById('originalImage').src = currentImage.src;
+                    document.getElementById('resultImage').src = currentImage.src;
+                    canvas.width = currentImage.naturalWidth;
+                    canvas.height = currentImage.naturalHeight;
+
+                    const blob = await fetch(currentImage.src).then(r => r.blob());
+                    lastImageData = blob;
+                    await detectImage(blob);
+                };
+                currentImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function detectImage(blob) {
+            document.getElementById('loading').classList.add('active');
+
+            const params = {
+                gaussian_blur_size: parseInt(document.getElementById('blurSize').value),
+                manual_threshold: parseInt(document.getElementById('manualThresh').value),
+                morphology_kernel_size: parseInt(document.getElementById('morphSize').value),
+                morphology_close_iterations: parseInt(document.getElementById('closeIter').value),
+                min_area: parseInt(document.getElementById('minArea').value),
+                min_aspect_ratio: parseFloat(document.getElementById('minAspect').value),
+            };
+
+            console.log('[前端发送参数]', params);
+
+            try {
+                const configResp = await fetch('http://localhost:5000/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(params)
+                });
+                console.log('[配置响应]', await configResp.json());
+
+                const formData = new FormData();
+                formData.append('image', blob, 'image.jpg');
+
+                const response = await fetch('http://localhost:5000/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('API请求失败: ' + response.status);
+
+                detectionResult = await response.json();
+                updateUI();
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+                updateDebugInfo();
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                const errorBox = document.getElementById('errorBox');
+                errorBox.textContent = '❌ 检测失败: ' + error.message;
+                errorBox.style.display = 'block';
+            }
+        }
+
+        async function updateDebugInfo() {
+            try {
+                const resp = await fetch('http://localhost:5000/config');
+                const cfg = await resp.json();
+                document.getElementById('debugContent').innerHTML =
+                    `blur: ${cfg.gaussian_blur_size} | morph: ${cfg.morphology_kernel_size} | ` +
+                    `close_iter: ${cfg.morphology_close_iterations} | ` +
+                    `min_area: ${cfg.min_area} | min_aspect: ${cfg.min_aspect_ratio}`;
+            } catch (e) {
+                document.getElementById('debugContent').textContent = '无法获取配置';
+            }
+        }
+
+        function updateUI() {
+            if (!detectionResult) return;
+
+            if (detectionResult.vesselness) {
+                document.getElementById('vesselnessImage').src = 'data:image/png;base64,' + detectionResult.vesselness;
+            }
+            if (detectionResult.mask) {
+                document.getElementById('maskImage').src = 'data:image/png;base64,' + detectionResult.mask;
+            }
+            if (detectionResult.metal_heatmap || detectionResult.skeleton) {
+                document.getElementById('skeletonImage').src = 'data:image/png;base64,' + (detectionResult.metal_heatmap || detectionResult.skeleton);
+            }
+
+            document.getElementById('confidence').textContent = (detectionResult.confidence * 100).toFixed(1) + '%';
+
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = detectionResult.valid ? '✓ 有效' : '✗ 无效';
+            statusEl.className = 'value ' + (detectionResult.valid ? 'success' : 'danger');
+
+            const comp = detectionResult.best_component;
+            document.getElementById('area').textContent = comp ? comp.area : '-';
+            const ar = comp?.aspect_bb ?? comp?.aspect_ratio;
+            document.getElementById('aspectRatio').textContent = ar != null ? ar.toFixed(1) : '-';
+
+            const count = detectionResult.smoothed_centerline ? detectionResult.smoothed_centerline.length : 0;
+            document.getElementById('centerlinePoints').textContent = count;
+
+            drawCenterline();
+        }
+
+        function drawCenterline() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const centerline = detectionResult?.smoothed_centerline;
+            if (!centerline || centerline.length === 0) return;
+
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            centerline.forEach(([x, y], i) => {
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // 起点（紫）终点（绿）
+            ctx.fillStyle = '#ff00ff';
+            ctx.beginPath();
+            ctx.arc(centerline[0][0], centerline[0][1], 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#00ff00';
+            ctx.beginPath();
+            ctx.arc(centerline[centerline.length-1][0], centerline[centerline.length-1][1], 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# v1 模型版本信息
+# 创建时间: 2026-05-25
+# 描述: 原始购买数据集训练的基准模型
+
+version: v1
+created_date: "2026-05-25"
+
+model_file: best.pt
+
+# 训练数据
+dataset:
+  source: "C:/焊缝数据集/yolo数据集"
+  description: "购买的原始数据集"
+  images_count: "~6000"
+
+# 模型配置
+model_config:
+  architecture: "yolo11n-seg"
+  input_size: 640
+  num_classes: 9
+
+# 训练参数
+training_config:
+  epochs: 100
+  batch_size: 16
+  optimizer: "auto"
+  initial_lr: 0.01
+  final_lr: 0.01
+  weight_decay: 0.0005
+  patience: 15
+
+# 数据增强
+augmentation:
+  mosaic: 1.0
+  mixup: 0.1
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 10.0
+  translate: 0.1
+  scale: 0.5
+  shear: 2.0
+  fliplr: 0.5
+  erasing: 0.4
+
+# 类别定义
+classes:
+  0: crack          # 裂纹
+  1: porosity       # 气孔
+  2: spatters       # 飞溅
+  3: weld_line      # 焊缝
+  4: overlap        # 焊瘤
+  5: undercut       # 咬边
+  6: incomplete_fusion    # 未熔合
+  7: slag_inclusion       # 夹渣
+  8: incomplete_penetration # 未焊透
+
+# 备注
+notes: "基准模型，使用默认参数训练"

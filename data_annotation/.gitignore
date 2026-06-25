@@ -1,0 +1,22 @@
+# 环境配置（含密钥，不要提交）
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 上传的图片数据（体积大，不要提交）
+uploads/
+
+# 数据库
+*.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 导出数据
+yolo_dataset/
+weld_recognition/

@@ -1,0 +1,5 @@
+1. starting
+2. path ok
+3. cv2 ok: 4.13.0
+4. numpy ok: 2.4.4
+IMPORT skimage ERROR: No module named 'skimage'

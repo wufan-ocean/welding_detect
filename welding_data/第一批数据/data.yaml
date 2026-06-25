@@ -1,0 +1,7 @@
+path: C:/焊缝数据集/yolo数据集
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 19
+names: ['crack', 'porosity', 'spatters', 'weld_line', 'overlap', 'undercut', 'incomplete_fusion', 'slag_inclusion', 'incomplete_penetration', 'forming_defect', 'burn_through', 'sag', 'misalignment', 'missing_weld', 'dimensional_error', 'arc_strike', 'base_metal_tear', 'grinding_mark', 'excessive_grinding']

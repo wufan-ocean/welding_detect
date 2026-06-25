@@ -1,0 +1,32 @@
+services:
+  data-annotation:
+    build: .
+    container_name: data-annotation
+    ports:
+      - "8001:8001"
+    volumes:
+      # 数据库持久化
+      - ./backend/data_annotation.db:/app/backend/data_annotation.db
+      # 上传的图片持久化
+      - ./uploads:/app/uploads
+      # YOLO 导出数据集持久化
+      - ./yolo_dataset:/app/yolo_dataset
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: annotation-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # 前端文件
+      - ./frontend/dist:/usr/share/nginx/html/data_annotation:ro
+      # Docker专用nginx配置
+      - ./docker-nginx.conf:/etc/nginx/nginx.conf:ro
+      # SSL证书（Windows路径转换）
+      - /c/nginx/nginx-1.24.0/nginx-1.24.0/conf/www.zp-tech.top.pem:/etc/nginx/www.zp-tech.top.pem:ro
+      - /c/nginx/nginx-1.24.0/nginx-1.24.0/conf/www.zp-tech.top.key:/etc/nginx/www.zp-tech.top.key:ro
+    depends_on:
+      - data-annotation
+    restart: unless-stopped
